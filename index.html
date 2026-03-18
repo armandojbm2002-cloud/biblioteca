@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Biblioteca</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    .livro { cursor: pointer; margin: 5px 0; }
+  </style>
+</head>
+<body>
+
+<h1>📚 Biblioteca</h1>
+
+<input type="text" id="busca" placeholder="Buscar livro...">
+<ul id="lista"></ul>
+
+<script>
+let livrosGlobal = [];
+
+fetch("livros.json")
+  .then(res => res.json())
+  .then(livros => {
+    livros.sort((a,b) => a.titulo.localeCompare(b.titulo));
+    livrosGlobal = livros;
+    render(livros);
+  });
+
+function render(livros) {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  livros.forEach(livro => {
+    const li = document.createElement("li");
+    li.className = "livro";
+    li.textContent = livro.titulo + " (" + livro.autor + ")";
+
+    li.onclick = () => {
+      window.location.href = `detalhes.html?id=${livro.id}`;
+    };
+
+    lista.appendChild(li);
+  });
+}
+
+// Busca
+document.getElementById("busca").addEventListener("input", e => {
+  const termo = e.target.value.toLowerCase();
+
+  const filtrados = livrosGlobal.filter(livro =>
+    livro.titulo.toLowerCase().includes(termo) ||
+    livro.autor.toLowerCase().includes(termo)
+  );
+
+  render(filtrados);
+});
+</script>
+
+</body>
+</html>
